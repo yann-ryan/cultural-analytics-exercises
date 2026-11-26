@@ -1,0 +1,552 @@
+---
+title: "Digital Mapping 1: Practice Exercises"
+subtitle: "your first map, zooming, projections, and normalising"
+format: live-html
+webr:
+  packages: ['dplyr', 'ggplot2', 'sf', 'rnaturalearth', 'rnaturalearthdata']
+  cell-options:
+    persist: true
+---
+
+{{< include ./_extensions/r-wasm/live/_knitr.qmd >}}
+{{< include ./_extensions/r-wasm/live/_gradethis.qmd >}}
+
+These exercises practise making maps with ggplot2, from the *Digital Mapping 1* part of the course book, using the Natural Earth world map (`worldmap`, with Antarctica removed).
+
+The map exercises are checked by comparing your **code** to a model solution, so the feedback will point you to a specific part of your code to fix. The `mutate()` exercises (8, 9 and 12) are checked by comparing your **result**, so any code that gives the right answer passes.
+
+The map data takes a little while to load the first time: if a map doesn't appear straight away, give it a few seconds.
+
+## Exercise 1: filter, then map
+
+Use `filter()` to keep only the countries of **Asia**, and pipe the result into a map drawn with `geom_sf()`.
+
+```{webr}
+#| exercise: ex_1
+#| setup: true
+worldmap <- ne_countries(scale = 'medium', returnclass = 'sf') |>
+  filter(continent != 'Antarctica')
+```
+
+```{webr}
+#| exercise: ex_1
+worldmap |>
+  filter(______) |>
+  ggplot() +
+  geom_sf()
+```
+
+::: { .hint exercise="ex_1" }
+Two equals signs, and quotation marks around the text: `continent == 'Asia'`.
+:::
+
+::: { .solution exercise="ex_1" }
+#### Solution
+
+```{webr}
+#| exercise: ex_1
+#| solution: true
+worldmap |>
+  filter(continent == 'Asia') |>
+  ggplot() +
+  geom_sf()
+```
+:::
+
+```{webr}
+#| exercise: ex_1
+#| check: true
+gradethis::grade_this_code()
+```
+
+## Exercise 2: fill and borders
+
+Draw the whole world, with each country **filled** by `continent`, and **white** borders. Remember: one of these depends on the data, and one is a fixed value.
+
+```{webr}
+#| exercise: ex_2
+#| setup: true
+worldmap <- ne_countries(scale = 'medium', returnclass = 'sf') |>
+  filter(continent != 'Antarctica')
+```
+
+```{webr}
+#| exercise: ex_2
+ggplot() +
+  geom_sf(data = worldmap, aes(______), ______)
+```
+
+::: { .hint exercise="ex_2" }
+`fill = continent` goes inside `aes()`, because it comes from a column. `colour = 'white'` goes outside, because it's the same for every country.
+:::
+
+::: { .solution exercise="ex_2" }
+#### Solution
+
+```{webr}
+#| exercise: ex_2
+#| solution: true
+ggplot() +
+  geom_sf(data = worldmap, aes(fill = continent), colour = 'white')
+```
+:::
+
+```{webr}
+#| exercise: ex_2
+#| check: true
+gradethis::grade_this_code()
+```
+
+## Exercise 3: making it look like a map
+
+Add a title, `'The continents'`, and remove the background, grid lines and axis labels with `theme_void()`.
+
+```{webr}
+#| exercise: ex_3
+#| setup: true
+worldmap <- ne_countries(scale = 'medium', returnclass = 'sf') |>
+  filter(continent != 'Antarctica')
+```
+
+```{webr}
+#| exercise: ex_3
+ggplot() +
+  geom_sf(data = worldmap, aes(fill = continent), colour = 'white') +
+  ______ +
+  ______
+```
+
+::: { .hint exercise="ex_3" }
+`labs(title = 'The continents')` and `theme_void()` are two separate layers, each added with `+`.
+:::
+
+::: { .solution exercise="ex_3" }
+#### Solution
+
+```{webr}
+#| exercise: ex_3
+#| solution: true
+ggplot() +
+  geom_sf(data = worldmap, aes(fill = continent), colour = 'white') +
+  labs(title = 'The continents') +
+  theme_void()
+```
+:::
+
+```{webr}
+#| exercise: ex_3
+#| check: true
+gradethis::grade_this_code()
+```
+
+## Exercise 4: zooming in
+
+Zoom in on the **Mediterranean** with `coord_sf()`: longitude from `-10` to `40`, and latitude from `30` to `47`.
+
+```{webr}
+#| exercise: ex_4
+#| setup: true
+worldmap <- ne_countries(scale = 'medium', returnclass = 'sf') |>
+  filter(continent != 'Antarctica')
+```
+
+```{webr}
+#| exercise: ex_4
+ggplot() +
+  geom_sf(data = worldmap) +
+  coord_sf(xlim = ______, ylim = ______)
+```
+
+::: { .hint exercise="ex_4" }
+`xlim` is longitude (west to east) and `ylim` is latitude (south to north). Each needs a vector made with `c()`: `xlim = c(-10, 40)`.
+:::
+
+::: { .solution exercise="ex_4" }
+#### Solution
+
+```{webr}
+#| exercise: ex_4
+#| solution: true
+ggplot() +
+  geom_sf(data = worldmap) +
+  coord_sf(xlim = c(-10, 40), ylim = c(30, 47))
+```
+:::
+
+```{webr}
+#| exercise: ex_4
+#| check: true
+gradethis::grade_this_code()
+```
+
+## Exercise 5: highlighting one country
+
+`netherlands` is `worldmap` filtered to just the Netherlands. Draw the world in `'grey85'`, then add a **second** `geom_sf()` layer drawing `netherlands` in `'darkorange'` on top. Zoom in with `xlim = c(2, 8)` and `ylim = c(49.5, 54)`.
+
+```{webr}
+#| exercise: ex_5
+#| setup: true
+worldmap <- ne_countries(scale = 'medium', returnclass = 'sf') |>
+  filter(continent != 'Antarctica')
+
+netherlands <- worldmap |>
+  filter(name == 'Netherlands')
+```
+
+```{webr}
+#| exercise: ex_5
+ggplot() +
+  geom_sf(data = worldmap, fill = ______) +
+  geom_sf(data = ______, fill = ______) +
+  coord_sf(xlim = c(2, 8), ylim = c(49.5, 54))
+```
+
+::: { .hint exercise="ex_5" }
+Both fills are fixed colours, so they go outside `aes()`: `fill = 'grey85'` and `fill = 'darkorange'`. The second layer needs `data = netherlands`. Layers are drawn in order, so the one on top comes last.
+:::
+
+::: { .solution exercise="ex_5" }
+#### Solution
+
+```{webr}
+#| exercise: ex_5
+#| solution: true
+ggplot() +
+  geom_sf(data = worldmap, fill = 'grey85') +
+  geom_sf(data = netherlands, fill = 'darkorange') +
+  coord_sf(xlim = c(2, 8), ylim = c(49.5, 54))
+```
+:::
+
+```{webr}
+#| exercise: ex_5
+#| check: true
+gradethis::grade_this_code()
+```
+
+## Exercise 6: an equal-area projection
+
+Draw the world, filled by `continent`, in the **Equal Earth** projection (`'+proj=eqearth'`).
+
+```{webr}
+#| exercise: ex_6
+#| setup: true
+worldmap <- ne_countries(scale = 'medium', returnclass = 'sf') |>
+  filter(continent != 'Antarctica')
+```
+
+```{webr}
+#| exercise: ex_6
+ggplot() +
+  geom_sf(data = worldmap, aes(fill = continent)) +
+  coord_sf(______)
+```
+
+::: { .hint exercise="ex_6" }
+The projection goes in the `crs` argument of `coord_sf()`, as text in quotation marks: `crs = '+proj=eqearth'`.
+:::
+
+::: { .solution exercise="ex_6" }
+#### Solution
+
+```{webr}
+#| exercise: ex_6
+#| solution: true
+ggplot() +
+  geom_sf(data = worldmap, aes(fill = continent)) +
+  coord_sf(crs = '+proj=eqearth')
+```
+:::
+
+```{webr}
+#| exercise: ex_6
+#| check: true
+gradethis::grade_this_code()
+```
+
+## Exercise 7: a projection for Europe
+
+Draw a map of Europe in Eurostat's projection, EPSG code `3035`. Zoom to longitude `-15` to `50` and latitude `35` to `72`, and tell `coord_sf()` that these limits are in ordinary longitude and latitude (EPSG `4326`).
+
+```{webr}
+#| exercise: ex_7
+#| setup: true
+worldmap <- ne_countries(scale = 'medium', returnclass = 'sf') |>
+  filter(continent != 'Antarctica')
+```
+
+```{webr}
+#| exercise: ex_7
+ggplot() +
+  geom_sf(data = worldmap) +
+  coord_sf(crs = ______,
+           xlim = c(-15, 50), ylim = c(35, 72),
+           default_crs = ______)
+```
+
+::: { .hint exercise="ex_7" }
+EPSG codes are numbers, so no quotation marks: `crs = 3035` and `default_crs = 4326`.
+:::
+
+::: { .solution exercise="ex_7" }
+#### Solution
+
+```{webr}
+#| exercise: ex_7
+#| solution: true
+ggplot() +
+  geom_sf(data = worldmap) +
+  coord_sf(crs = 3035,
+           xlim = c(-15, 50), ylim = c(35, 72),
+           default_crs = 4326)
+```
+:::
+
+```{webr}
+#| exercise: ex_7
+#| check: true
+gradethis::grade_this_code()
+```
+
+## Exercise 8: `mutate()` works on maps
+
+An sf object is a dataframe, so `mutate()` works on it too. Add a new column, `pop_millions`, containing the population (`pop_est`) in millions.
+
+```{webr}
+#| exercise: ex_8
+#| setup: true
+worldmap <- ne_countries(scale = 'medium', returnclass = 'sf') |>
+  filter(continent != 'Antarctica')
+```
+
+```{webr}
+#| exercise: ex_8
+worldmap |>
+  mutate(pop_millions = ______)
+```
+
+::: { .hint exercise="ex_8" }
+One million is `1000000`. To turn a number of people into millions, divide by it.
+:::
+
+::: { .solution exercise="ex_8" }
+#### Solution
+
+```{webr}
+#| exercise: ex_8
+#| solution: true
+worldmap |>
+  mutate(pop_millions = pop_est / 1000000)
+```
+:::
+
+```{webr}
+#| exercise: ex_8
+#| check: true
+gradethis::grade_this({
+  pass_if_equal(explanation = "That's it. Notice that the geometry column is still there at the end: it sticks to each row, whatever you do.")
+  fail("Not quite. The new column should be called pop_millions, and be pop_est divided by one million.")
+})
+```
+
+## Exercise 9: normalising by area
+
+China has far more people than the Netherlands, but it's also far bigger. To compare *how crowded* countries are, we can **normalise** the population by area: the number of people per square kilometre (the population density).
+
+In this exercise, `worldmap` has an extra column, `area_km2`: the area of each country in square kilometres. (It was measured on an equal-area projection, for exactly the reason in the projections chapter.) Add a column called `density`: the population divided by the area.
+
+```{webr}
+#| exercise: ex_9
+#| setup: true
+worldmap <- ne_countries(scale = 'medium', returnclass = 'sf') |>
+  filter(continent != 'Antarctica')
+
+# area of each country in km2, measured on an equal-area projection
+worldmap <- worldmap |>
+  mutate(area_km2 = round(as.numeric(st_area(st_transform(worldmap, '+proj=eqearth'))) / 1000000))
+```
+
+```{webr}
+#| exercise: ex_9
+worldmap |>
+  mutate(density = ______) |>
+  select(name, pop_est, area_km2, density)
+```
+
+::: { .hint exercise="ex_9" }
+Divide the population column by the area column: `pop_est / area_km2`.
+:::
+
+::: { .solution exercise="ex_9" }
+#### Solution
+
+```{webr}
+#| exercise: ex_9
+#| solution: true
+worldmap |>
+  mutate(density = pop_est / area_km2) |>
+  select(name, pop_est, area_km2, density)
+```
+:::
+
+```{webr}
+#| exercise: ex_9
+#| check: true
+gradethis::grade_this({
+  pass_if_equal(explanation = "Correct. The Netherlands has about 465 people per square kilometre, China 149, and Canada fewer than 4: China has 80 times as many people as the Netherlands, but is a third as crowded.")
+  fail("Not quite. density should be pop_est divided by area_km2.")
+})
+```
+
+## Exercise 10: mapping the normalised data
+
+Now map it. Add `density` with `mutate()`, then fill each country by `density`, with `scale_fill_viridis_c()` and the Equal Earth projection.
+
+Before you check your answer, look at the map. Can you see any differences between countries? Why not? (Look back at the table in exercise 9, sorted with `arrange(desc(density))`.)
+
+```{webr}
+#| exercise: ex_10
+#| setup: true
+worldmap <- ne_countries(scale = 'medium', returnclass = 'sf') |>
+  filter(continent != 'Antarctica')
+
+# area of each country in km2, measured on an equal-area projection
+worldmap <- worldmap |>
+  mutate(area_km2 = round(as.numeric(st_area(st_transform(worldmap, '+proj=eqearth'))) / 1000000))
+```
+
+```{webr}
+#| exercise: ex_10
+worldmap |>
+  mutate(density = ______) |>
+  ggplot() +
+  geom_sf(aes(fill = ______)) +
+  scale_fill_viridis_c() +
+  coord_sf(crs = '+proj=eqearth')
+```
+
+::: { .hint exercise="ex_10" }
+`density = pop_est / area_km2` in `mutate()`, and `fill = density` inside `aes()`.
+:::
+
+::: { .solution exercise="ex_10" }
+#### Solution
+
+```{webr}
+#| exercise: ex_10
+#| solution: true
+worldmap |>
+  mutate(density = pop_est / area_km2) |>
+  ggplot() +
+  geom_sf(aes(fill = density)) +
+  scale_fill_viridis_c() +
+  coord_sf(crs = '+proj=eqearth')
+```
+:::
+
+```{webr}
+#| exercise: ex_10
+#| check: true
+gradethis::grade_this_code()
+```
+
+## Stretch exercise 11: dealing with the outliers
+
+In exercise 10, almost every country was the same dark colour. The densest places are tiny: Macao has almost 28,000 people per square kilometre, Singapore almost 12,000. They're too small to see on a world map, but they stretch the colour scale so far that everywhere else looks the same.
+
+One fix: set the density to `NA` for anywhere smaller than 10,000 km². Those places are then drawn in grey, and the colour scale is based on the rest. Use `if_else()` inside the same `mutate()`: if `area_km2 >= 10000`, keep `density`, otherwise `NA`.
+
+Afterwards, the differences show up: Bangladesh (about 1,200 people per km²) is the brightest, followed by Lebanon, Taiwan, South Korea, Rwanda and the Netherlands. Even so, a few countries still take up most of the colour scale. Next class shows another fix: grouping the values into bins.
+
+```{webr}
+#| exercise: ex_11
+#| setup: true
+worldmap <- ne_countries(scale = 'medium', returnclass = 'sf') |>
+  filter(continent != 'Antarctica')
+
+# area of each country in km2, measured on an equal-area projection
+worldmap <- worldmap |>
+  mutate(area_km2 = round(as.numeric(st_area(st_transform(worldmap, '+proj=eqearth'))) / 1000000))
+```
+
+```{webr}
+#| exercise: ex_11
+worldmap |>
+  mutate(density = pop_est / area_km2,
+         density = if_else(______, ______, ______)) |>
+  ggplot() +
+  geom_sf(aes(fill = density)) +
+  scale_fill_viridis_c() +
+  coord_sf(crs = '+proj=eqearth')
+```
+
+::: { .hint exercise="ex_11" }
+`if_else()` takes three things: the condition, the value if it's true, and the value if it's false: `if_else(area_km2 >= 10000, density, NA)`.
+:::
+
+::: { .solution exercise="ex_11" }
+#### Solution
+
+```{webr}
+#| exercise: ex_11
+#| solution: true
+worldmap |>
+  mutate(density = pop_est / area_km2,
+         density = if_else(area_km2 >= 10000, density, NA)) |>
+  ggplot() +
+  geom_sf(aes(fill = density)) +
+  scale_fill_viridis_c() +
+  coord_sf(crs = '+proj=eqearth')
+```
+:::
+
+```{webr}
+#| exercise: ex_11
+#| check: true
+gradethis::grade_this_code()
+```
+
+## Stretch exercise 12: share of the continent
+
+Another way of normalising is to divide by a **total**. Use `group_by()` and `mutate()` to add a column `pct_of_continent`: each country's population as a percentage of its continent's total population. (`sum(pop_est)` inside a grouped `mutate()` gives the total for each group.)
+
+```{webr}
+#| exercise: ex_12
+#| setup: true
+worldmap <- ne_countries(scale = 'medium', returnclass = 'sf') |>
+  filter(continent != 'Antarctica')
+```
+
+```{webr}
+#| exercise: ex_12
+worldmap |>
+  group_by(______) |>
+  mutate(pct_of_continent = ______) |>
+  select(name, continent, pct_of_continent)
+```
+
+::: { .hint exercise="ex_12" }
+Group by `continent`, then `pct_of_continent = pop_est / sum(pop_est) * 100`.
+:::
+
+::: { .solution exercise="ex_12" }
+#### Solution
+
+```{webr}
+#| exercise: ex_12
+#| solution: true
+worldmap |>
+  group_by(continent) |>
+  mutate(pct_of_continent = pop_est / sum(pop_est) * 100) |>
+  select(name, continent, pct_of_continent)
+```
+:::
+
+```{webr}
+#| exercise: ex_12
+#| check: true
+gradethis::grade_this({
+  pass_if_equal(explanation = "Excellent. Brazil has almost half of South America's people (49%), and Nigeria 15% of Africa's. Each continent adds up to 100, so a map of this compares countries within a continent, not across them.")
+  fail("Not quite. Group by continent first, then divide pop_est by sum(pop_est) and multiply by 100.")
+})
+```
