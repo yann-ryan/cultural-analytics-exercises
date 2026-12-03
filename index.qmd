@@ -15,3 +15,4 @@ They're designed to be embedded directly into the course book via `<iframe>`, bu
 - [Data Visualisation 3: titles, themes, and annotations](data-visualisation-3.html)
 - [Digital Mapping 1: your first map, zooming, projections, and normalising](digital-mapping-1.html)
 - [Digital Mapping 2: joining data to maps, binned scales, and map files](digital-mapping-2.html)
+- [Digital Mapping 3: points maps](digital-mapping-3.html)
